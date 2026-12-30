@@ -18,8 +18,7 @@
   };
   const questionsWord = n => n === 1 ? "سؤال واحد" : n === 2 ? "سؤالان" : `${num(n)} ${n <= 10 ? "أسئلة" : "سؤالًا"}`;
 
-  let round = [], at = 0, results = [], student = "", practice = false, answered = false, streak = 0, ambient = null, moving = false;
-  if (motion && window.ScrollTrigger) motion.registerPlugin(window.ScrollTrigger);
+  let round = [], at = 0, results = [], student = "", practice = false, answered = false, streak = 0, title = "", ambient = null, watch = null, moving = false;
   for (const s of document.querySelectorAll(".sky")) s.innerHTML = skyHTML;
 
   /* ---------- التنقل ---------- */
@@ -36,12 +35,12 @@
     const box = $("doors"), r = box.querySelector(".r"), l = box.querySelector(".l"), knobs = box.querySelectorAll("i");
     box.hidden = false;
     motion.timeline({ onComplete: () => { box.hidden = true; moving = false; } })
-      .fromTo(r, { rotateY: -100 }, { rotateY: 0, duration: 0.5, ease: "power2.in" }, 0)
-      .fromTo(l, { rotateY: 100 }, { rotateY: 0, duration: 0.5, ease: "power2.in" }, 0)
-      .fromTo(knobs, { rotation: -14 }, { rotation: 0, duration: 0.5, ease: "elastic.out(1.4,.3)" })
-      .add(swap, 0.62)
-      .to(r, { rotateY: -100, duration: 0.95, ease: "power2.inOut" }, 0.85)
-      .to(l, { rotateY: 100, duration: 0.95, ease: "power2.inOut" }, 0.85);
+      .fromTo(r, { rotateY: -100 }, { rotateY: 0, duration: 0.36, ease: "power2.in" }, 0)
+      .fromTo(l, { rotateY: 100 }, { rotateY: 0, duration: 0.36, ease: "power2.in" }, 0)
+      .fromTo(knobs, { rotation: -14 }, { rotation: 0, duration: 0.5, ease: "elastic.out(1.4,.3)" }, 0.36)
+      .add(swap, 0.4)
+      .to(r, { rotateY: -100, duration: 0.6, ease: "power2.inOut" }, 0.5)
+      .to(l, { rotateY: 100, duration: 0.6, ease: "power2.inOut" }, 0.5);
   };
 
   // حركة المشهد الدائمة: سعف وعلم وماء وغيوم وطيور ونجوم
@@ -61,16 +60,14 @@
       motion.fromTo(scene.querySelectorAll(".wing"), { scaleY: 1 }, { scaleY: 0.25, transformOrigin: "50% 100%", duration: 0.32, stagger: 0.09, ...loop });
       q(".cloud").forEach((c, i) => {
         const w = innerWidth, from = c.offsetLeft;
-        motion.fromTo(c, { x: 0 }, { x: w - from + 40, duration: 60 + i * 25, ease: "none", onComplete: () => motion.fromTo(c, { x: -from - 200 }, { x: w - from + 40, duration: 110 + i * 25, ease: "none", repeat: -1 }) });
+        motion.timeline()
+          .fromTo(c, { x: 0 }, { x: w - from + 40, duration: 60 + i * 25, ease: "none" })
+          .fromTo(c, { x: -from - 200 }, { x: w - from + 40, duration: 110 + i * 25, ease: "none", repeat: -1, immediateRender: false });
       });
-      const hero = main.querySelector(".hero");
-      if (hero && window.ScrollTrigger) {
-        const st = { trigger: hero, start: "top top", end: "bottom top", scrub: true };
-        motion.to(scene.querySelector(".far"), { y: 90, ease: "none", scrollTrigger: st });
-        motion.to(scene.querySelector(".near"), { y: 50, ease: "none", scrollTrigger: { ...st } });
-        motion.to(main.querySelector(".hero-text"), { y: -50, ease: "none", scrollTrigger: { ...st } });
-      }
     });
+    watch?.disconnect();
+    watch = new IntersectionObserver(([e]) => ambient?.getTweens().forEach(t => t.paused(!e.isIntersecting))); // لا حركة لمشهد لا يراه الطالب
+    watch.observe(scene);
   };
   // الشمس تعبر السماء من الشرق إلى الغرب، ثم يطلع القمر
   const orbit = (scene, p, quick) => {
@@ -81,17 +78,16 @@
   };
   const drop = (scene, parts, step = 0.09, wait = 0) => {
     if (!motion || !parts.length) return;
-    motion.from(parts, { y: -170, autoAlpha: 0, duration: 0.75, stagger: step, delay: wait, ease: "bounce.out", clearProps: "opacity,visibility" });
+    motion.from(parts, { y: -170, autoAlpha: 0, duration: 0.6, stagger: step, delay: wait, ease: "bounce.out", clearProps: "opacity,visibility" });
     // غبار عند ارتطام الحجر
-    const fort = scene.querySelector(".fort");
-    parts.forEach((p, n) => {
-      const b = p.getBBox();
-      for (let i = 0; i < 5; i++) {
+    const fort = scene.querySelector(".fort"), boxes = parts.map(p => p.getBBox()); // القياس مرة واحدة قبل أي إضافة
+    boxes.forEach((b, n) => {
+      for (let i = 0; i < 3; i++) {
         const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-        c.setAttribute("cx", b.x + b.width * (i + 0.5) / 5); c.setAttribute("cy", b.y + b.height); c.setAttribute("r", 9);
+        c.setAttribute("cx", b.x + b.width * (i + 0.5) / 3); c.setAttribute("cy", b.y + b.height); c.setAttribute("r", 9);
         c.setAttribute("fill", "#fff"); c.setAttribute("opacity", 0);
         fort.append(c);
-        motion.fromTo(c, { attr: { r: 3 }, opacity: 0.8 }, { attr: { r: 18, cy: b.y + b.height - 14 }, x: (i - 2) * 12, opacity: 0, duration: 0.7, delay: wait + 0.27 + n * step, immediateRender: false, ease: "power2.out", onComplete: () => c.remove() });
+        motion.fromTo(c, { attr: { r: 3 }, opacity: 0.8 }, { attr: { r: 18, cy: b.y + b.height - 14 }, x: (i - 1) * 20, opacity: 0, duration: 0.6, delay: wait + 0.22 + n * step, immediateRender: false, ease: "power2.out", onComplete: () => c.remove() });
       }
     });
   };
@@ -115,16 +111,16 @@
   const opening = () => {
     if (!motion) return;
     intro?.progress(1).kill();
-    const scene = $("hero-scene"), step = 0.15, wait = 0.35;
+    const scene = $("hero-scene"), step = 0.07, wait = 0.1;
     const parts = [...scene.querySelectorAll(".part")].sort((a, b) => a.dataset.i - b.dataset.i);
     drop(scene, parts, step, wait);
-    const built = wait + step * (parts.length - 1) + 0.6; // لحظة استقرار العلم
+    const built = wait + step * (parts.length - 1) + 0.4; // لحظة استقرار العلم
     intro = motion.timeline()
-      .from("#home h1 span", { y: -70, rotation: 6, autoAlpha: 0, duration: 0.8, stagger: 0.12, ease: "back.out(1.8)", clearProps: "all" }, 0.1)
-      .from("#start", { y: -420, autoAlpha: 0, duration: 0.85, ease: "bounce.out", clearProps: "all" }, built)
-      .from("#start .who", { x: 60, autoAlpha: 0, duration: 0.4, ease: "power2.out", clearProps: "all" }, built + 0.6)
-      .from("#start .pick", { y: 14, autoAlpha: 0, duration: 0.3, ease: "power2.out", clearProps: "all" }, built + 0.85)
-      .from("#start .mode", { scale: 0.5, autoAlpha: 0, duration: 0.55, stagger: 0.18, ease: "back.out(2)", clearProps: "all" }, built + 1);
+      .from("#home h1 span", { y: -70, rotation: 6, autoAlpha: 0, duration: 0.6, stagger: 0.08, ease: "back.out(1.8)", clearProps: "all" }, 0)
+      .from("#start", { y: -420, autoAlpha: 0, duration: 0.55, ease: "bounce.out", clearProps: "all" }, built)
+      .from("#start .who", { x: 60, autoAlpha: 0, duration: 0.3, ease: "power2.out", clearProps: "all" }, built + 0.25)
+      .from("#start .pick", { y: 14, autoAlpha: 0, duration: 0.3, ease: "power2.out", clearProps: "all" }, built + 0.35)
+      .from("#start .mode", { scale: 0.5, autoAlpha: 0, duration: 0.35, stagger: 0.08, ease: "back.out(2)", clearProps: "all" }, built + 0.4);
   };
   // لمسة واحدة تتخطى الانتظار
   for (const type of ["pointerdown", "keydown"]) addEventListener(type, () => { if (intro?.isActive()) intro.progress(1); });
@@ -136,7 +132,7 @@
     show("home");
     draw($("hero-scene"), FORT_PARTS, 0.07, false);
     opening();
-    window.ScrollTrigger?.refresh();
+    document.documentElement.classList.remove("wait");
   };
   const gallery = group => {
     $("filters").innerHTML = GROUPS.map(([k, t]) => `<button type="button" data-g="${k}" aria-pressed="${k === group}">${t}</button>`).join("");
@@ -152,23 +148,44 @@
     gallery(b.dataset.g);
     $("filters").querySelector(`[data-g="${b.dataset.g}"]`).focus();
   };
+  // جولة الصور: صورة من الكتاب واختيارات من أسماء معالم الكتاب نفسها
+  const photoRound = () => shuffle(Object.keys(PLACES)).map(id => {
+    const p = PLACES[id], falaj = p.group === "falaj";
+    const others = Object.values(PLACES).filter(o => o !== p && (o.group === "falaj") === falaj);
+    return {
+      type: "choice", photo: id, q: "ماذا تمثّل هذه الصورة؟",
+      options: [p.name, ...shuffle(others).slice(0, 3).map(o => o.name)],
+      why: `${p.name}${id === "marah" ? "" : `، ${p.where}`}. ${p.fact}`
+    };
+  });
   $("start").onsubmit = e => {
     e.preventDefault();
     student = $("name").value.trim();
     store.set("student", student);
-    const list = shuffle(QUESTIONS);
     document.activeElement?.blur(); // إغلاق لوحة مفاتيح الهاتف
-    const short = e.submitter?.value === "10";
-    doors(() => begin(short ? list.slice(0, 10) : list, false));
+    const mode = e.submitter?.value;
+    const list = mode === "photos" ? photoRound() : shuffle(QUESTIONS).slice(0, mode === "10" ? 10 : undefined);
+    warm(list[0]);
+    doors(() => {
+      title = mode === "photos" ? "ما هذه الصورة؟" : mode === "10" ? "جولة سريعة" : "الاختبار الكامل";
+      begin(list, false);
+    });
   };
 
   /* ---------- الاختبار ---------- */
+  // تنزيل صور السؤال قبل ظهوره
+  const warm = q => { for (const id of q ? q.images || (q.pairs ? q.pairs.map(p => p[0]) : [q.photo]) : []) new Image().src = img(id); };
   const begin = (list, isPractice) => {
     round = list; at = 0; results = []; practice = isPractice; streak = 0;
     $("quiz").dataset.time = "dawn";
     show("quiz");
     draw($("quiz-scene"), 0, 0, false);
-    ask(0.45);
+    ask(0.25);
+    if (motion && !window.confetti && !document.getElementById("confetti")) { // الألعاب النارية تُحمَّل أثناء الاختبار لا قبله
+      const s = document.createElement("script");
+      s.id = "confetti"; s.src = "https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js";
+      document.head.append(s);
+    }
   };
 
   const optionButton = (o, i) => `<button type="button" class="opt" data-ok="${o.ok}"><span class="key" aria-hidden="true">${num(i + 1)}</span><span>${o.text}</span><span class="mark"></span></button>`;
@@ -221,6 +238,8 @@
     }
     $("stage").querySelector("h2").focus({ preventScroll: true });
     scrollTo(0, 0);
+    const now = at;
+    Promise.allSettled([...$("stage").querySelectorAll("img")].map(i => i.decode())).then(() => { warm(round[now + 1]); warm(round[now + 2]); });
   };
 
   // التوصيل والتصنيف: اختر الصورة ثم الإجابة
@@ -350,7 +369,7 @@
     $("review-list").innerHTML = wrong.map(q => `<li><div class="window"><img src="${img(q.photo || q.images?.[0] || q.pairs[0][0])}" alt=""></div><p><b>${q.q}</b><br>${q.why}</p></li>`).join("");
     $("retry-wrong").onclick = () => doors(() => begin(shuffle(wrong), true));
     $("share").onclick = async () => {
-      const text = `اختبار قلاع عُمان وأفلاجها${practice ? " (إعادة الأسئلة الخاطئة)" : ""}\nالطالب: ${student || "بدون اسم"}\nالنتيجة: ${num(right)} من ${num(total)} (${num(percent)}٪)\nالتاريخ: ${new Date().toLocaleDateString("ar-EG")}`;
+      const text = `اختبار قلاع عُمان وأفلاجها\nالجولة: ${title}${practice ? " (إعادة الأسئلة الخاطئة)" : ""}\nالطالب: ${student || "بدون اسم"}\nالنتيجة: ${num(right)} من ${num(total)} (${num(percent)}٪)\nالتاريخ: ${new Date().toLocaleDateString("ar-EG")}`;
       try {
         await navigator.clipboard.writeText(text);
         $("share-note").textContent = "نُسخت النتيجة. ألصقها في رسالة إلى معلمك.";
@@ -360,7 +379,6 @@
     };
     show("result");
     draw($("result-scene"), builtFor(right), 0.85);
-    window.ScrollTrigger?.refresh();
     if (motion) {
       const c = { n: 0 };
       motion.to(c, { n: right, duration: 1.3, delay: 0.5, ease: "power2.out", onUpdate: () => { $("r-score").textContent = `${num(Math.round(c.n))} من ${num(total)}`; } });
@@ -379,6 +397,7 @@
   });
 
   $("go-all").textContent = questionsWord(QUESTIONS.length);
+  $("go-photos").textContent = questionsWord(Object.keys(PLACES).length);
   $("go-short").textContent = questionsWord(10);
   $("name").value = store.get("student") || "";
   gallery("all");

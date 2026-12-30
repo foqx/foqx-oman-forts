@@ -82,6 +82,9 @@ input::placeholder { color: #7d6a5a; }
 .mode span { font-size: 16px; }
 .mode.full { --edge: var(--red-dark); background: var(--red); }
 .mode.quick { --edge: #0f3a20; background: var(--ok); }
+.mode.photos { --edge: #0d3d4f; background: #17647f; grid-column: 1 / -1; display: flex; align-items: center; justify-content: center; gap: 14px; padding-block: 9px; }
+.mode.photos svg { margin: 0; }
+.mode .txt { display: grid; text-align: start; }
 .mode { box-shadow: 0 6px 0 var(--edge); }
 .mode:active { translate: 0 5px; box-shadow: 0 1px 0 var(--edge); }
 form .best { min-height: 0; margin-top: 2px; font-size: 15px; }
@@ -91,6 +94,7 @@ form .best { min-height: 0; margin-top: 2px; font-size: 15px; }
 .scene path, .scene circle { transition: fill 1.4s; }
 .hero .scene { width: min(100%, 860px); margin: 8px auto 0; }
 .hero .scene svg { max-height: max(220px, calc(100vh - 486px)); }
+#hero-scene svg { max-height: max(220px, calc(100vh - 572px)); }
 .part { opacity: .16; }
 .part.on { opacity: 1; }
 
@@ -224,3 +228,4 @@ footer { background: #1d1512; color: #f7ead9; text-align: center; padding: 22px 
   .window .photo { max-height: 46vh; }
   .pics.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+.wait #start, .wait h1 { visibility: hidden; } /* حتى يجهز الافتتاح */
