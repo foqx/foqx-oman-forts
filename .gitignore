@@ -2,3 +2,6 @@
 /0*_*.jpg
 .claude/
 .vercel
+
+.vercel
+.env*
