@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#5fb0d6">
+<title>قلاع عُمان وأفلاجها</title>
+<meta name="description" content="اختبار تفاعلي بالصور عن قلاع عُمان وحصونها وأفلاجها من كتاب هذا وطني.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- الصفحة الرئيسية -->
+<main id="home" data-time="day">
+  <section class="hero">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="hero-text">
+      <h1 tabindex="-1"><span>قلاع</span> <span>عُمان</span> <span>وأفلاجها</span></h1>
+      <p>أجب عن أسئلة الصور من كتاب «هذا وطني»، ومع كل إجابة صحيحة يرتفع جزء من حصنك.</p>
+      <form id="start">
+        <div class="who">
+          <label for="name">اسم الطالب</label>
+          <input id="name" name="name" autocomplete="off" maxlength="40" placeholder="اكتب اسمك هنا">
+        </div>
+        <p class="pick">اختر التحدي لتبدأ</p>
+        <div class="modes">
+          <button class="mode full" type="submit" value="all">
+            <svg viewBox="0 0 96 56" aria-hidden="true"><path d="M4 56V22h4v-5h5v5h4v-5h5v5h4v14h8V12h4V7h5v5h5V7h5v5h5V7h5v5h4v24h8V22h4v-5h5v5h4v-5h5v5h4v34z" fill="#f0c98f"/><path d="M40 56V42q0-6 8-9 8 3 8 9v14z" fill="#7f121c"/><path d="M12 30h5v9h-5zM79 30h5v9h-5zM45.500 18h5v9h-5z" fill="#7f121c"/></svg>
+            <b>الاختبار الكامل</b><span id="go-all"></span>
+          </button>
+          <button class="mode quick" type="submit" value="10">
+            <svg viewBox="0 0 96 56" aria-hidden="true"><path d="M32 56l3-38h4v-6h6v6h6v-6h6v6h4l3 38z" fill="#f0c98f"/><path d="M42 56V44q0-5 6-8 6 3 6 8v12z" fill="#164a2b"/><path d="M45.500 23h5v8h-5z" fill="#164a2b"/></svg>
+            <b>جولة سريعة</b><span id="go-short"></span>
+          </button>
+        </div>
+        <p id="best" class="best" hidden></p>
+      </form>
+    </div>
+    <div class="scene" id="hero-scene" aria-hidden="true"></div>
+  </section>
+
+  <div class="sadu" aria-hidden="true"></div>
+  <section class="learn">
+    <div class="wrap">
+      <h2>راجع المعالم قبل أن تبدأ</h2>
+      <div class="filters" id="filters" role="group" aria-label="تصفية المعالم"></div>
+    </div>
+    <div class="gallery" id="gallery" tabindex="0" aria-label="صور المعالم"></div>
+  </section>
+  <div class="sadu" aria-hidden="true"></div>
+  <footer>المحتوى والصور من كتاب «هذا وطني»، الوحدة الأولى: عُمان.. تاريخ وحضارة.</footer>
+</main>
+
+<!-- الاختبار -->
+<main id="quiz" data-time="dawn" hidden>
+  <div class="sky" aria-hidden="true"></div>
+  <header class="bar">
+    <button class="btn small" id="quit" type="button">خروج</button>
+    <div class="track" id="track" aria-hidden="true"></div>
+    <span id="count"></span>
+  </header>
+  <section class="stage" id="stage"></section>
+  <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+  <div class="scene strip" id="quiz-scene" aria-hidden="true"></div>
+</main>
+
+<!-- النتيجة -->
+<main id="result" data-time="night" hidden>
+  <section class="hero">
+    <div class="sky" aria-hidden="true"></div>
+    <div class="hero-text">
+      <h1 id="r-title" tabindex="-1"></h1>
+      <p class="score"><b id="r-score"></b> <span id="r-percent"></span></p>
+      <p id="r-note"></p>
+      <div class="row">
+        <button class="btn main" id="retry-wrong" type="button">أعد الأسئلة الخاطئة</button>
+        <button class="btn" id="share" type="button">انسخ النتيجة للمعلم</button>
+        <button class="btn" id="again" type="button">الصفحة الرئيسية</button>
+      </div>
+      <p id="share-note" class="best" role="status"></p>
+    </div>
+    <div class="scene" id="result-scene" aria-hidden="true"></div>
+  </section>
+  <section id="review">
+    <div class="sadu" aria-hidden="true"></div>
+    <div class="learn"><div class="wrap">
+      <h2>إجابات تحتاج إلى مراجعة</h2>
+      <ol id="review-list"></ol>
+    </div></div>
+  </section>
+</main>
+
+<!-- باب القلعة: ينغلق وينفتح بين الشاشات -->
+<div id="doors" aria-hidden="true" hidden><div class="leaf r"><i></i></div><div class="leaf l"><i></i></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+<script src="questions.js"></script>
+<script src="fort.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
