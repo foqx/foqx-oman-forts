@@ -18,7 +18,7 @@
   };
   const questionsWord = n => n === 1 ? "سؤال واحد" : n === 2 ? "سؤالان" : `${num(n)} ${n <= 10 ? "أسئلة" : "سؤالًا"}`;
 
-  let round = [], at = 0, results = [], student = "", practice = false, answered = false, streak = 0, title = "", ambient = null, watch = null, moving = false;
+  let round = [], at = 0, results = [], student = "", practice = false, answered = false, streak = 0, ambient = null, watch = null, moving = false;
   for (const s of document.querySelectorAll(".sky")) s.innerHTML = skyHTML;
 
   /* ---------- التنقل ---------- */
@@ -166,10 +166,7 @@
     const mode = e.submitter?.value;
     const list = mode === "photos" ? photoRound() : shuffle(QUESTIONS).slice(0, mode === "10" ? 10 : undefined);
     warm(list[0]);
-    doors(() => {
-      title = mode === "photos" ? "ما هذه الصورة؟" : mode === "10" ? "جولة سريعة" : "الاختبار الكامل";
-      begin(list, false);
-    });
+    doors(() => begin(list, false));
   };
 
   /* ---------- الاختبار ---------- */
@@ -365,18 +362,8 @@
     $("r-percent").textContent = `(${num(percent)}٪)`;
     $("r-note").textContent = wrong.length ? `بقي ${questionsWord(wrong.length)} للمراجعة حتى يكتمل الحصن ويرتفع العلم.` : "أجبت عن كل الأسئلة إجابة صحيحة، وارتفع العلم فوق الحصن.";
     $("retry-wrong").hidden = $("review").hidden = !wrong.length;
-    $("share-note").textContent = "";
     $("review-list").innerHTML = wrong.map(q => `<li><div class="window"><img src="${img(q.photo || q.images?.[0] || q.pairs[0][0])}" alt=""></div><p><b>${q.q}</b><br>${q.why}</p></li>`).join("");
     $("retry-wrong").onclick = () => doors(() => begin(shuffle(wrong), true));
-    $("share").onclick = async () => {
-      const text = `اختبار قلاع عُمان وأفلاجها\nالجولة: ${title}${practice ? " (إعادة الأسئلة الخاطئة)" : ""}\nالطالب: ${student || "بدون اسم"}\nالنتيجة: ${num(right)} من ${num(total)} (${num(percent)}٪)\nالتاريخ: ${new Date().toLocaleDateString("ar-EG")}`;
-      try {
-        await navigator.clipboard.writeText(text);
-        $("share-note").textContent = "نُسخت النتيجة. ألصقها في رسالة إلى معلمك.";
-      } catch {
-        prompt("انسخ النتيجة:", text);
-      }
-    };
     show("result");
     draw($("result-scene"), builtFor(right), 0.85);
     if (motion) {
